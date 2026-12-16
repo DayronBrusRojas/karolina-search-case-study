@@ -1,19 +1,11 @@
-<div align="center"><img src="https://raw.githubusercontent.com/DayronBrusRojas/DayronBrusRojas/main/karolina-cover.png" width="1200" alt="Karolina Karley Fans: batch ingestion, OCR reconciliation and indexed PostgreSQL search"></div>
+<div align="center"><img src="https://raw.githubusercontent.com/DayronBrusRojas/DayronBrusRojas/a54d66d62c0d508da7cc26dc1edab2e31d12b62a/karolina-cover.png" width="1200" alt="Karolina Karley Fans: batch ingestion, OCR reconciliation and indexed PostgreSQL search"></div>
 
 <div align="center">
   <h1>Karolina Karley Fans</h1>
   <p><strong>1.1 million entries. 382,102 database rows. One searchable campaign.</strong></p>
   <p>Engineering case study · Data pipelines · OCR reconciliation · PostgreSQL search</p>
   <p><a href="#english">English</a> · <a href="#español">Español</a> · <a href="https://karolinakarley.fans/">Live product</a></p>
-  <p>
-    <img alt="Next.js" src="https://img.shields.io/badge/Next.js-111827?style=for-the-badge&logo=nextdotjs&logoColor=white">
-    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
-    <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-336791?style=for-the-badge&logo=postgresql&logoColor=white">
-    <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white">
-    <img alt="OpenCV" src="https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white">
-    <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white">
-  </p>
-</div>
+  </div>
 
 | Engineering evidence | Scope |
 | --- | --- |
@@ -60,9 +52,9 @@ flowchart TD
     Winners --> PG
     PG --> Search[Grouped search and cursor pagination]
     PG --> Reports[SQL and TypeScript reports]
-    classDef intake fill:#dbeafe,stroke:#2563eb,color:#172554
-    classDef vision fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-    classDef output fill:#ccfbf1,stroke:#0f766e,color:#042f2e
+    classDef intake fill:#e8e6df,stroke:#52616b,color:#232824
+    classDef vision fill:#efe4d7,stroke:#8c674d,color:#30251d
+    classDef output fill:#e5ebdf,stroke:#536951,color:#222b23
     class Files,Worker,Import intake
     class Video,OCR,Match,Winners vision
     class PG,Search,Reports output
@@ -79,6 +71,8 @@ flowchart TD
 | Analytics, tests and deployment | Umami, Node Test Runner, Playwright, Docker, Dokploy |
 
 ### Walkthrough / Ejemplo con datos ficticios
+
+<p align="center"><img src="https://raw.githubusercontent.com/DayronBrusRojas/DayronBrusRojas/a54d66d62c0d508da7cc26dc1edab2e31d12b62a/karolina-ocr-reconciliation.png" width="1100" alt="Del fotograma con el texto reconocido y la hora al cotejo de candidatos del mismo segundo."><br><em>Cotejo de resultados de OCR con registros ficticios. / Illustrative OCR reconciliation.</em></p>
 
 A frame reads **ELENA RlVERA, 14:32:10**. The timestamp narrows the candidates to records from that second. The text score ranks the normalized version of **Elena Rivera** ahead of unrelated names. If the approximate scores are too close, the result can go through another pass or manual review. In public search, **elena riv** retrieves the matching name group within the selected campaign. Two source entries at the same instant can occupy one database row and still count as **two entries** in the report.
 
