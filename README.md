@@ -3,6 +3,14 @@
   <p><strong>1.1 million entries. 382,102 database rows. One searchable campaign.</strong></p>
   <p>Engineering case study · Data pipelines · OCR reconciliation · PostgreSQL search</p>
   <p><a href="#english">English</a> · <a href="#español">Español</a> · <a href="https://karolinakarley.fans/">Live product</a></p>
+  <p>
+    <img alt="Next.js" src="https://img.shields.io/badge/Next.js-111827?style=for-the-badge&logo=nextdotjs&logoColor=white">
+    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
+    <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-336791?style=for-the-badge&logo=postgresql&logoColor=white">
+    <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white">
+    <img alt="OpenCV" src="https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white">
+    <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white">
+  </p>
 </div>
 
 | Engineering evidence | Scope |
@@ -12,6 +20,9 @@
 | **110,002 synthetic rows** | Historical search-volume test on an isolated Neon branch, documented on 15 November 2026. |
 
 *Campaign figures are targets enforced by the import procedure. In the isolated test, the documented timings were 662 ms for a selective query, 401 ms for a frequent paginated query, and 402 ms for a no-match query. Each number is a scenario measurement.*
+
+> [!TIP]
+> **The engineering trick:** consolidate physical rows while preserving every entry, then use the timestamp as the first filter when reconciling OCR.
 
 ## English
 
@@ -47,6 +58,12 @@ flowchart TD
     Winners --> PG
     PG --> Search[Grouped search and cursor pagination]
     PG --> Reports[SQL and TypeScript reports]
+    classDef intake fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef vision fill:#ede9fe,stroke:#7c3aed,color:#2e1065
+    classDef output fill:#ccfbf1,stroke:#0f766e,color:#042f2e
+    class Files,Worker,Import intake
+    class Video,OCR,Match,Winners vision
+    class PG,Search,Reports output
 ```
 
 ### Technology stack
