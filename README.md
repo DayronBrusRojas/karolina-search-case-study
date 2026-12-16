@@ -1,3 +1,5 @@
+<div align="center"><img src="https://raw.githubusercontent.com/DayronBrusRojas/DayronBrusRojas/main/karolina-cover.png" width="1200" alt="Karolina Karley Fans: batch ingestion, OCR reconciliation and indexed PostgreSQL search"></div>
+
 <div align="center">
   <h1>Karolina Karley Fans</h1>
   <p><strong>1.1 million entries. 382,102 database rows. One searchable campaign.</strong></p>
