@@ -1,66 +1,66 @@
 <div align="center">
   <h1>Karolina Karley Fans</h1>
-  <p><strong>From millions of entries to answers people can check</strong></p>
-  <p>Engineering case study · Batch ingestion · OCR · Search and reporting</p>
+  <p><strong>1.1 million entries. 382,102 database rows. One searchable campaign.</strong></p>
+  <p>Engineering case study · Data pipelines · OCR reconciliation · PostgreSQL search</p>
   <p><a href="#english">English</a> · <a href="#español">Español</a> · <a href="https://karolinakarley.fans/">Live product</a></p>
 </div>
 
-| Data volume | Audience | My role |
-| --- | --- | --- |
-| Millions of participation records per event | ~10,000 monthly site visitors | Independent full-stack developer |
+| Engineering evidence | Scope |
+| --- | --- |
+| **1,102,383 entries → 382,102 rows** | Validation targets for one November 2026 campaign, equivalent to **65.3% fewer rows** at those targets. |
+| **500 consolidated records per request** | Batch size in the administrative import path. |
+| **110,002 synthetic rows** | Historical search-volume test on an isolated Neon branch, documented on 15 November 2026. |
 
-*Project-reported figures. Audience refers to monthly site visitors. Event volume counts participation records, which can include multiple entries for one person.*
+*Campaign figures are targets enforced by the import procedure. In the isolated test, the documented timings were 662 ms for a selective query, 401 ms for a frequent paginated query, and 402 ms for a no-match query. Each number is a scenario measurement.*
 
 ## English
 
-I built an independent fan platform where people can look up their participation and published results across giveaway events. The hardest day to get right is publication day. New batches arrive, winner lists have to be read from images, and visitors want to know whether the result they see belongs to their event and to them.
+I built an independent fan platform that makes giveaway participation and published winners searchable. The engineering challenge was to preserve the number of entries as payments were consolidated, reconcile imperfect OCR output against campaign records, and keep search results coherent as new batches went live.
 
-### What I built
+### Three decisions behind the system
 
-| Area | What the system does |
-| --- | --- |
-| **Batch ingestion** | Publishes participation records by event as batches become available. The site surfaces partial lists while more records are pending. |
-| **OCR for winner lists** | Extracts winner information from published images so results can be matched against entries in the corresponding event before they are shown. |
-| **Public search** | Lets visitors choose a current or historical event and search by part of a name. Results group related entries and show counts and dates. Similar names can produce several candidates. |
-| **AI-assisted lookup** | Uses retrieval-augmented generation (RAG) to bring relevant records into the context of an answer. |
-| **Reporting** | The reporting challenge is to define the event, the published batches, and what each count represents. Counting rows and counting people answer different questions. |
-
-**Reporting design.** I would calculate totals with explicit SQL filters and give the language model the result to explain. To characterize peak load, I would measure query p95, requests per second and errors during a publication window.
+1. **Preserve participation counts when consolidating records.** A Web Worker parses Excel, CSV, and text-bearing PDFs. It validates campaign dates, converts payment amounts to integer cents, and consolidates rows that share a source identity and timestamp. Each consolidated row stores the total and entry count. Uploads resume from the server's accepted row count, and SHA-256 fingerprints track the file and column mapping. A campaign can show published batches while its list is marked partial.
+2. **Narrow OCR candidates by timestamp.** A local Python workflow uses FFmpeg to sample and crop frames, then runs RapidOCR with ONNX Runtime. It extracts the displayed time, retrieves candidates for the same second, and scores normalized names. A second pass samples more frames in gaps. The workflow also supports manual corrections before results are validated against published records.
+3. **Group results before paginating.** PostgreSQL uses a trigram GIN index on normalized names. The search groups matching entries across published batches, sums their counts, and retrieves details for the current page. Pagination checks a fingerprint of the published batches. When a new batch changes that fingerprint, the visitor restarts the search against the updated list. Reports calculate totals in SQL and TypeScript.
 
 ## Español
 
-Construí una plataforma independiente de fans para consultar participaciones y resultados publicados de distintos sorteos. El momento más exigente es el día que se publican ganadores. Llegan lotes nuevos, hay que leer imágenes con resultados y la gente entra a buscar coincidencias de su sorteo.
+Construí una plataforma independiente para consultar participaciones y ganadores publicados. El reto fue conservar el número de entradas al consolidar pagos, cotejar texto imperfecto extraído por OCR y mantener resultados consistentes mientras se publicaban más lotes.
 
-### Qué construí
+### Tres decisiones detrás del sistema
 
-| Área | Cómo funciona |
-| --- | --- |
-| **Cargas por lotes** | Los registros se publican por sorteo conforme llegan. La web indica cuando la lista es parcial, porque una búsqueda puede cambiar al incorporarse más lotes. |
-| **OCR para ganadores** | El flujo extrae información de las imágenes publicadas para cotejarla con los registros del sorteo correspondiente antes de mostrar los resultados. |
-| **Buscador público** | Se puede elegir un sorteo actual o anterior y buscar por parte del nombre. La vista muestra coincidencias agrupadas, fechas y cantidad de registros. Los nombres similares pueden devolver varias opciones. |
-| **Consultas con IA** | Implementé recuperación aumentada por generación (RAG) para que las respuestas puedan apoyarse en registros recuperados. |
-| **Reportes** | Para que un total sea interpretable, hace falta precisar el sorteo, los lotes incluidos y si se están contando registros o personas. |
+1. **Conservar las participaciones al consolidar registros.** Un Web Worker lee Excel, CSV y PDF con texto. Valida que las fechas pertenezcan al sorteo, convierte los importes a céntimos enteros y agrupa filas que comparten identidad de origen y marca temporal. Cada fila consolidada conserva el importe total y el número de participaciones. La carga se reanuda desde el último bloque aceptado y usa huellas SHA-256 para rastrear el archivo y su mapeo de columnas. Una lista parcial puede mostrar los lotes que ya se publicaron.
+2. **Reducir los candidatos del OCR usando la hora.** Un flujo local en Python usa FFmpeg para extraer y recortar fotogramas, y RapidOCR con ONNX Runtime para reconocer el texto. Extrae la hora, busca registros del mismo segundo y puntúa la similitud entre nombres normalizados. Una segunda pasada busca más fotogramas en intervalos con huecos. El flujo admite correcciones manuales antes de validar resultados contra registros publicados.
+3. **Agrupar los resultados antes de paginar.** PostgreSQL usa un índice GIN de trigramas sobre nombres normalizados. La búsqueda agrupa coincidencias de distintos lotes, suma las participaciones y trae el detalle de los grupos de la página actual. La paginación comprueba una huella de los lotes publicados. Si cambia al entrar un lote nuevo, el visitante reinicia la consulta con el listado actualizado. Los reportes calculan sus totales con SQL y TypeScript.
 
-**Diseño de reportes.** Calcularía los totales con filtros explícitos en SQL y usaría el modelo para explicar la respuesta. Para medir el pico de carga, registraría el p95 de búsqueda, las solicitudes por segundo y la tasa de errores durante una publicación.
-
-## Data flow / Flujo de datos
+## Architecture / Arquitectura
 
 ```mermaid
-flowchart LR
-    Batch[Entry batches] --> Records[(Event records)]
-    Images[Winner images] --> OCR[OCR extraction]
-    OCR --> Match[Match winners to event]
-    Records --> Match
-    Records --> Search[Public search and RAG]
-    Match --> Search
+flowchart TD
+    Files[Excel, CSV and text PDFs] --> Worker[Web Worker: parse and consolidate]
+    Worker --> Import[Resumable batch upload]
+    Import --> PG[(PostgreSQL on Neon)]
+    Video[Giveaway recordings] --> OCR[FFmpeg and local RapidOCR]
+    OCR --> Match[Timestamp and name reconciliation]
+    PG --> Match
+    Match --> Winners[Validated winner results]
+    Winners --> PG
+    PG --> Search[Grouped search and cursor pagination]
+    PG --> Reports[SQL and TypeScript reports]
 ```
 
-### Example / Ejemplo con datos ficticios
+### Technology stack
 
-| Query / Consulta | Expected behavior / Resultado esperado |
+| Layer | Technologies |
 | --- | --- |
-| Find entry DEMO-042 in event A / Buscar DEMO-042 en el sorteo A | Return the matching record in event A / Devolver el registro del sorteo A. |
-| Search for a name with two candidates / Buscar un nombre con dos coincidencias | Show both candidates and their available context / Mostrar ambas coincidencias con el contexto disponible. |
-| Look up a winner from a partial list / Consultar un ganador en una lista parcial | Report the available evidence and the list status / Indicar qué figura en los registros disponibles y que la lista es parcial. |
+| Web and API | Next.js, React, Node.js, TypeScript |
+| Files and validation | Web Workers, SheetJS, Zod |
+| Storage and retrieval | PostgreSQL on Neon, Prisma, pg_trgm, GIN |
+| Local OCR workflow | Python, FFmpeg, RapidOCR, ONNX Runtime, NumPy, OpenCV |
+| Analytics, tests and deployment | Umami, Node Test Runner, Playwright, Docker, Dokploy |
 
-This repository contains the public case study. The production source and participant datasets are private.
+### Walkthrough / Ejemplo con datos ficticios
+
+A frame reads **ELENA RlVERA, 14:32:10**. The timestamp narrows the candidates to records from that second. The text score ranks the normalized version of **Elena Rivera** ahead of unrelated names. If the approximate scores are too close, the result can go through another pass or manual review. In public search, **elena riv** retrieves the matching name group within the selected campaign. Two source entries at the same instant can occupy one database row and still count as **two entries** in the report.
+
+*This case study describes the public product and its engineering workflows. Production code and participant data are private.*
